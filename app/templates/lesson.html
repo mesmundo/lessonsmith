@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ plan.title }} · Chalkie{% endblock %}
+{% block content %}
+
+<p><a href="/" class="back-link">← Back to Chalkie</a></p>
+
+<article class="lesson">
+  <header class="lesson-head">
+    <h1>{{ lesson.title }}</h1>
+    <p class="lesson-meta">
+      <span>📚 {{ lesson.subject }}</span>
+      <span>🎓 Grade {{ lesson.grade }}</span>
+      <span>⏱ {{ lesson.duration_minutes }} min</span>
+      <span>✍️ {{ plan.gen_provider }} · {{ plan.gen_model }}</span>
+    </p>
+    <p class="lesson-summary">{{ lesson.summary }}</p>
+    <button class="btn btn-ghost" onclick="window.print()">🖨 Print</button>
+  </header>
+
+  {# ---- Quality review scorecard ---- #}
+  <section class="card scorecard">
+    <div class="scorecard-head">
+      <h2>Quality review</h2>
+      {% if evaluation %}
+      <div class="score-summary">
+        <div class="big-score {{ 'pass' if evaluation.passed else 'fail' }}">
+          {{ evaluation.overall_score|int }}<span class="out-of">/100</span>
+        </div>
+        <div class="score-verdict">
+          <span class="pill {{ 'pass' if evaluation.passed else 'fail' }}">
+            {{ 'Ready for class' if evaluation.passed else 'Needs revision' }}
+          </span>
+          <span class="muted small">reviewed by {{ evaluation.eval_provider }} · {{ evaluation.eval_model }}</span>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+    {% if evaluation %}
+    <p class="eval-summary">{{ evaluation.summary }}</p>
+    <div class="dimensions">
+      {% for d in evaluation.dimensions %}
+      <div class="dimension">
+        <div class="dim-head">
+          <span class="dim-name">{{ d.name }}</span>
+          <span class="dim-score">{{ d.score }}/5</span>
+        </div>
+        <div class="bar"><div class="bar-fill" style="width: {{ (d.score / 5 * 100)|round }}%;"></div></div>
+        <p class="dim-rationale">{{ d.rationale }}</p>
+        {% if d.suggestions %}
+        <ul class="dim-suggestions">
+          {% for s in d.suggestions %}<li>{{ s }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">This lesson hasn't been reviewed yet.</p>
+    {% endif %}
+
+    <form method="post" action="/lessons/{{ plan.id }}/evaluate" class="reeval-form">
+      <span class="muted small">Re-review with</span>
+      <select name="eval_provider" class="provider-select" data-target="reeval_model">
+        {% for p in providers %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+      </select>
+      <select name="eval_model" id="reeval_model"></select>
+      <button type="submit" class="btn btn-secondary">Re-review</button>
+    </form>
+  </section>
+
+  {# ---- Lesson body ---- #}
+  <section class="lesson-body">
+    <div class="block">
+      <h3>Learning objectives</h3>
+      <ul>{% for o in lesson.learning_objectives %}<li>{{ o }}</li>{% endfor %}</ul>
+    </div>
+
+    {% if lesson.standards_alignment %}
+    <div class="block">
+      <h3>Standards alignment</h3>
+      <ul class="std-align">
+        {% for s in lesson.standards_alignment %}
+        <li><code>{{ s.code }}</code> — {{ s.explanation }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="block">
+      <h3>Lesson flow</h3>
+      <table class="flow-table">
+        <thead><tr><th>Phase</th><th>Min</th><th>What happens</th></tr></thead>
+        <tbody>
+          {% for f in lesson.lesson_flow %}
+          <tr><td>{{ f.phase }}</td><td>{{ f.duration_minutes }}</td><td>{{ f.description }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <div class="block">
+        <h3>Materials</h3>
+        <ul>{% for m in lesson.materials %}<li>{{ m }}</li>{% endfor %}</ul>
+      </div>
+      <div class="block">
+        <h3>Vocabulary</h3>
+        <dl class="vocab">
+          {% for v in lesson.vocabulary %}
+          <dt>{{ v.term }}</dt><dd>{{ v.definition }}</dd>
+          {% endfor %}
+        </dl>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="block">
+        <h3>Differentiation — support</h3>
+        <ul>{% for s in lesson.differentiation.support %}<li>{{ s }}</li>{% endfor %}</ul>
+      </div>
+      <div class="block">
+        <h3>Differentiation — extension</h3>
+        <ul>{% for s in lesson.differentiation.extension %}<li>{{ s }}</li>{% endfor %}</ul>
+      </div>
+    </div>
+
+    <div class="block">
+      <h3>Assessment</h3>
+      <p class="muted">Formative</p>
+      <ul>{% for f in lesson.assessment.formative %}<li>{{ f }}</li>{% endfor %}</ul>
+      <p class="muted">Summative</p>
+      <p>{{ lesson.assessment.summative }}</p>
+    </div>
+
+    {% if lesson.homework %}
+    <div class="block">
+      <h3>Homework</h3>
+      <p>{{ lesson.homework }}</p>
+    </div>
+    {% endif %}
+  </section>
+</article>
+
+{% endblock %}
+
+{% block scripts %}
+<script>window.PROVIDER_MODELS = {{ provider_models_json|safe }};</script>
+<script src="/static/app.js"></script>
+{% endblock %}

@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.probe/
+*.egg-info/
+
+# Env / secrets
+.env
+
+# Local DB
+*.db
+chalkie.db
+
+# OS
+.DS_Store

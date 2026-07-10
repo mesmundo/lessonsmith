@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Chalkie · Create a lesson plan{% endblock %}
+{% block content %}
+
+{% if error %}
+<div class="banner banner-error">{{ error }}</div>
+{% endif %}
+
+<div class="layout">
+  <section class="card form-card">
+    <h1>Create a lesson plan</h1>
+    <p class="muted">Describe the lesson, pick your standards, choose which models generate and review it.</p>
+
+    <form method="post" action="/lessons" id="lesson-form">
+      <div class="grid-2">
+        <label>Subject
+          <input type="text" name="subject" placeholder="e.g. Mathematics" required />
+        </label>
+        <label>Grade
+          <input type="text" name="grade" list="grade-list" placeholder="e.g. 5" required />
+          <datalist id="grade-list">
+            {% for g in facets.grades %}<option value="{{ g }}">{% endfor %}
+          </datalist>
+        </label>
+      </div>
+
+      <label>Topic
+        <input type="text" name="topic" placeholder="e.g. Adding fractions with unlike denominators" required />
+      </label>
+
+      <div class="grid-2">
+        <label>Duration (minutes)
+          <input type="number" name="duration_minutes" value="45" min="5" max="240" />
+        </label>
+        <label class="fill">Goals &amp; notes <span class="muted">(optional)</span>
+          <input type="text" name="goals" placeholder="Anything the plan should emphasize" />
+        </label>
+      </div>
+
+      <fieldset class="standards">
+        <legend>Standards alignment</legend>
+        <div class="grid-3">
+          <input type="search" id="std-search" placeholder="Search standards by code or text…" />
+          <select id="std-framework">
+            <option value="">All frameworks</option>
+            {% for f in facets.frameworks %}<option value="{{ f }}">{{ f }}</option>{% endfor %}
+          </select>
+          <select id="std-grade">
+            <option value="">All grades</option>
+            {% for g in facets.grades %}<option value="{{ g }}">Grade {{ g }}</option>{% endfor %}
+          </select>
+        </div>
+        <ul id="std-results" class="std-results"></ul>
+        <div class="selected-standards">
+          <span class="muted">Selected:</span>
+          <div id="std-chips" class="chips"></div>
+        </div>
+      </fieldset>
+
+      <div class="engine-row">
+        <fieldset class="engine">
+          <legend>✍️ Generate with</legend>
+          <div class="grid-2">
+            <select name="gen_provider" class="provider-select" data-target="gen_model">
+              {% for p in providers %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+            </select>
+            <select name="gen_model" id="gen_model"></select>
+          </div>
+        </fieldset>
+        <fieldset class="engine">
+          <legend>🔍 Review with</legend>
+          <div class="grid-2">
+            <select name="eval_provider" class="provider-select" data-target="eval_model">
+              {% for p in providers %}<option value="{{ p }}">{{ p }}</option>{% endfor %}
+            </select>
+            <select name="eval_model" id="eval_model"></select>
+          </div>
+        </fieldset>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="submit-btn">Generate &amp; review lesson</button>
+      <p class="muted small">The quality reviewer scores each plan against a 6-part rubric. Plans at {{ pass_threshold|int }}+ / 100 pass.</p>
+    </form>
+  </section>
+
+  <aside class="card recent-card">
+    <h2>Recent lessons</h2>
+    {% if recent %}
+    <ul class="recent-list">
+      {% for r in recent %}
+      <li>
+        <a href="/lessons/{{ r.id }}">
+          <span class="recent-title">{{ r.title }}</span>
+          <span class="recent-meta">{{ r.subject }} · Grade {{ r.grade }}</span>
+        </a>
+        {% if r.latest_evaluation %}
+          <span class="score-badge {{ 'pass' if r.latest_evaluation.passed else 'fail' }}">
+            {{ r.latest_evaluation.overall_score|int }}
+          </span>
+        {% else %}
+          <span class="score-badge none">—</span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No lessons yet. Create your first one.</p>
+    {% endif %}
+  </aside>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>window.PROVIDER_MODELS = {{ provider_models_json|safe }};</script>
+<script src="/static/app.js"></script>
+{% endblock %}

@@ -1,0 +1,24 @@
+# Render Blueprint for Chalkie.
+# Deploy: push to GitHub, then in Render → "New +" → "Blueprint" and pick this repo.
+# The database is Neon (external); set DATABASE_URL and API keys in the dashboard.
+services:
+  - type: web
+    name: chalkie
+    runtime: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python -m scripts.seed"
+    startCommand: "uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      # Neon connection string (postgresql://...). Set in the Render dashboard.
+      - key: DATABASE_URL
+        sync: false
+      # LLM providers — set at least one to leave "demo" mode.
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: CHALKIE_PASS_THRESHOLD
+        value: "75"

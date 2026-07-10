@@ -2,7 +2,7 @@
 
 Uses structured outputs (``output_config.format``) so the response is a single
 text block containing schema-valid JSON. Supported on Opus 4.8, Sonnet 5, and
-Haiku 4.5 (the models Chalkie ships by default).
+Haiku 4.5 (the models Lessonsmith ships by default).
 """
 from __future__ import annotations
 

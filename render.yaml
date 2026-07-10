@@ -1,9 +1,9 @@
-# Render Blueprint for Chalkie.
+# Render Blueprint for Lessonsmith.
 # Deploy: push to GitHub, then in Render → "New +" → "Blueprint" and pick this repo.
 # The database is Neon (external); set DATABASE_URL and API keys in the dashboard.
 services:
   - type: web
-    name: chalkie
+    name: lessonsmith
     runtime: python
     plan: free
     buildCommand: "pip install -r requirements.txt && python -m scripts.seed"
@@ -20,5 +20,5 @@ services:
         sync: false
       - key: OPENAI_API_KEY
         sync: false
-      - key: CHALKIE_PASS_THRESHOLD
+      - key: LESSONSMITH_PASS_THRESHOLD
         value: "75"

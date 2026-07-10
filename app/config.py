@@ -29,25 +29,25 @@ def _normalize_db_url(url: str) -> str:
 class Settings:
     def __init__(self) -> None:
         self.database_url = _normalize_db_url(
-            os.getenv("DATABASE_URL", "sqlite:///./chalkie.db")
+            os.getenv("DATABASE_URL", "sqlite:///./lessonsmith.db")
         )
         self.anthropic_api_key = os.getenv("ANTHROPIC_API_KEY")
         self.openai_api_key = os.getenv("OPENAI_API_KEY")
 
         # A lesson "passes" quality review at or above this 0–100 score.
-        self.pass_threshold = float(os.getenv("CHALKIE_PASS_THRESHOLD", "75"))
+        self.pass_threshold = float(os.getenv("LESSONSMITH_PASS_THRESHOLD", "75"))
 
         # Selectable models per provider (LLM flexibility is a core requirement).
         self.claude_models = _split(
             os.getenv(
-                "CHALKIE_CLAUDE_MODELS",
+                "LESSONSMITH_CLAUDE_MODELS",
                 "claude-opus-4-8,claude-sonnet-5,claude-haiku-4-5",
             )
         )
         self.openai_models = _split(
-            os.getenv("CHALKIE_OPENAI_MODELS", "gpt-4o,gpt-4o-mini,gpt-4.1")
+            os.getenv("LESSONSMITH_OPENAI_MODELS", "gpt-4o,gpt-4o-mini,gpt-4.1")
         )
-        self.max_tokens = int(os.getenv("CHALKIE_MAX_TOKENS", "8000"))
+        self.max_tokens = int(os.getenv("LESSONSMITH_MAX_TOKENS", "8000"))
 
     @property
     def is_postgres(self) -> bool:

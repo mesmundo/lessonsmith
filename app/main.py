@@ -1,4 +1,4 @@
-"""Chalkie FastAPI application: routes + server-rendered UI."""
+"""Lessonsmith FastAPI application: routes + server-rendered UI."""
 from __future__ import annotations
 
 import json
@@ -20,7 +20,7 @@ from .services import standards as standards_svc
 
 BASE_DIR = Path(__file__).resolve().parent
 
-app = FastAPI(title="Chalkie", version="0.1.0")
+app = FastAPI(title="Lessonsmith", version="0.1.0")
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 

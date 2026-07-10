@@ -1,8 +1,8 @@
-# 🍎 Chalkie
+# 🍎 Lessonsmith
 
 **A teacher-focused, LLM-agnostic lesson plan generator with built-in quality review, aligned to US educational standards.**
 
-Chalkie lets a teacher describe a lesson, pick the US standards it should hit, and choose *which* LLM generates the plan and *which* LLM reviews it for quality. It's a working demo of the product pattern: **generate → evaluate → align**.
+Lessonsmith lets a teacher describe a lesson, pick the US standards it should hit, and choose *which* LLM generates the plan and *which* LLM reviews it for quality. It's a working demo of the product pattern: **generate → evaluate → align**.
 
 ## What it does
 
@@ -20,7 +20,7 @@ The whole product talks to a single [`LLMProvider`](app/llm/base.py) interface, 
 | `openai` | `gpt-4o`, `gpt-4o-mini`, `gpt-4.1` | Official OpenAI SDK, strict JSON schema |
 | `demo` | — | Offline engine; runs with **no API keys** so the app works before credentials are wired |
 
-Model lists are configurable via env vars (`CHALKIE_CLAUDE_MODELS`, `CHALKIE_OPENAI_MODELS`).
+Model lists are configurable via env vars (`LESSONSMITH_CLAUDE_MODELS`, `LESSONSMITH_OPENAI_MODELS`).
 
 ## Architecture
 
@@ -39,7 +39,7 @@ FastAPI (server-rendered Jinja UI)
 ## Run locally
 
 ```bash
-cd chalkie
+cd lessonsmith
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python -m scripts.seed          # load the standards catalog into SQLite
@@ -50,13 +50,13 @@ Open http://localhost:8000. With no API keys, it runs in **demo** mode. Add keys
 
 ## Deploy: GitHub → Render + Neon
 
-Chalkie is built to be **staged, not run locally**. Steps that need your accounts/credentials (I can't enter these for you):
+Lessonsmith is built to be **staged, not run locally**. Steps that need your accounts/credentials (I can't enter these for you):
 
 1. **GitHub** — create a repo and push:
    ```bash
-   git init && git add . && git commit -m "Chalkie: initial commit"
+   git init && git add . && git commit -m "Lessonsmith: initial commit"
    git branch -M main
-   git remote add origin https://github.com/<you>/chalkie.git
+   git remote add origin https://github.com/<you>/lessonsmith.git
    git push -u origin main
    ```
 2. **Neon** — create a project at [neon.tech](https://neon.tech), copy the Postgres connection string.

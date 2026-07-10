@@ -11,7 +11,7 @@ venv/
 
 # Local DB
 *.db
-chalkie.db
+lessonsmith.db
 
 # OS
 .DS_Store
